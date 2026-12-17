@@ -101,7 +101,7 @@ export default function ConvertWonCoinsCard({ wonCoins, className = "" }: Conver
       <ConvertMark />
 
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold text-[var(--text-primary)]">Convert Ludo Won Coins</p>
+        <p className="text-sm font-bold text-[var(--text-primary)]">Convert Won Coins</p>
         <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
           {wonCoins.toLocaleString()} Won Coins · ${value} USDT
         </p>
