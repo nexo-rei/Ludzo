@@ -17,19 +17,16 @@ export default function GamingBottomNav() {
   const pathname = usePathname();
   const { t } = useI18n();
 
-  // The live board takes over the whole viewport — no chrome during a match.
-  if (pathname.startsWith("/games/game/")) return null;
-
   const TABS: Tab[] = [
-    { labelKey: "nav_home", href: "/games/home", Icon: ArenaHomeIcon },
-    { labelKey: "nav_play", href: "/games", Icon: ArenaLudoIcon, aliases: ["/games/play"] },
-    { labelKey: "nav_profile", href: "/games/profile", Icon: ArenaProfileIcon, aliases: ["/games/matches"] },
+    { labelKey: "nav_home", href: "/home", Icon: ArenaHomeIcon },
+    { labelKey: "nav_games", href: "/games", Icon: ArenaLudoIcon },
+    { labelKey: "nav_profile", href: "/profile", Icon: ArenaProfileIcon },
   ];
 
   const isTabActive = (tab: Tab) =>
     pathname === tab.href ||
     (tab.aliases ?? []).includes(pathname) ||
-    (tab.href !== "/games" && pathname.startsWith(tab.href + "/"));
+    (tab.href === "/games" && pathname.startsWith("/games/"));
 
   return (
     <nav
