@@ -40,13 +40,13 @@ export default function WalletCards({
         <div className="balance-label"><span>{t("playable_coins")}</span><CoinsDuotoneIcon size={19} /></div>
         <div className="balance-value font-numeric">{formatCoins(coinBalance)}<span>{t("coins").toLowerCase()}</span></div>
         <p>≈ ${coinValue} USD</p>
-        <div className="balance-footer">Ads · tasks · deposits · admin credits · play only</div>
+        <div className="balance-footer">Khelne wale Coins — games, ads, tasks mein use hote hain</div>
       </motion.div>
 
       <motion.div className="balance-card balance-featured" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .06, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
         <div className="balance-label"><span>Protected funds</span><WalletDuotoneIcon size={19} /></div>
         <div className="balance-value font-numeric">${formatUSDT(usdtBalance)}<span>USDT</span></div>
-        <p>Deposits & admin funds · not withdrawable</p>
+        <p>Ye balance withdraw nahi hota</p>
         <div className="balance-actions">
           <Link href="/deposit"><ArrowDownLeftIcon size={15} />{t("deposit")}</Link>
           <span className="flex items-center gap-1.5 text-[10px] opacity-60"><ArrowUpRightIcon size={15} />Locked</span>
@@ -56,8 +56,8 @@ export default function WalletCards({
       <motion.div className="balance-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .12, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
         <div className="balance-label"><span>{t("won_coins_title")}</span><TrophyDuotoneIcon size={19} /></div>
         <div className="balance-value font-numeric">{formatCoins(wonCoins)}<span>{t("coins").toLowerCase()}</span></div>
-        <p>${wonValue} eligible value · Ludo prizes only</p>
-        <div className="balance-footer">{COINS_PER_HALF_USD} Coins = $0.50 · min 1,000 · locked Ludo prizes</div>
+        <p>${wonValue} value · sirf yehi withdraw ho sakta hai</p>
+        <div className="balance-footer">{COINS_PER_HALF_USD} Coins = $0.50 · min 1,000 · locked past prizes</div>
       </motion.div>
     </section>
 
