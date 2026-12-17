@@ -1,4 +1,5 @@
 "use client";
+import { authHeaders } from "@/lib/client-auth";
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -76,7 +77,7 @@ export default function StreakSection({
       await window.show_11113056();
       const res = await fetch("/api/ads/reward", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-user-id": userId },
+        headers: { "Content-Type": "application/json", ...authHeaders(userId) },
         body: JSON.stringify({ ad_type: "bonus" }),
       });
       const data = await res.json();
@@ -105,7 +106,7 @@ export default function StreakSection({
     try {
       const res = await fetch("/api/ads/streak", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-user-id": userId },
+        headers: { "Content-Type": "application/json", ...authHeaders(userId) },
         body: JSON.stringify({ bonus_ads_watched: bonusWatched }),
       });
       const data = await res.json();
