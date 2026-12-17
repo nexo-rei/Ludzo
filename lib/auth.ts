@@ -9,33 +9,38 @@ interface AuthResult {
   error?: string;
 }
 
+const getUserJwtSecret = () =>
+  new TextEncoder().encode(
+    process.env.JWT_SECRET ?? process.env.TELEGRAM_BOT_TOKEN ?? "ludzo_dev_secret_min_32_chars_long"
+  );
+
+/** Signed session token issued after Telegram initData validation. */
+export async function generateUserToken(userId: string): Promise<string> {
+  return new SignJWT({ userId, type: "user" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("30d")
+    .sign(getUserJwtSecret());
+}
+
 export async function requireAuth(req: NextRequest): Promise<AuthResult> {
-  // Support both Authorization: Bearer <userId> and x-user-id header
-  //rebuild
-  //rebuild
+  // SECURITY FIX: previously any caller could impersonate any user simply by
+  // sending their UUID in x-user-id / Bearer. Now a signed token issued at
+  // Telegram login is required; x-user-id is only a consistency hint.
   const authHeader = req.headers.get("authorization");
-  const xUserId = req.headers.get("x-user-id");
-
-  console.log("AUTH HEADER =", authHeader); // 👈 ADD
-  console.log("X USER ID =", xUserId);       // 👈 ADD
-  
-  
-  let userId: string | null = null;
-
-  if (authHeader?.startsWith("Bearer ")) {
-    userId = authHeader.slice(7).trim();
-  } else if (xUserId) {
-    userId = xUserId.trim();
-  }
-  
-  console.log("PARSED USER ID =", userId); // 👈 ADD
-  
-
-  if (!userId || userId.length < 10) {
+  if (!authHeader?.startsWith("Bearer ")) {
     return { ok: false, error: "Unauthorized" };
   }
-
-  return { ok: true, userId };
+  try {
+    const { payload } = await jwtVerify(authHeader.slice(7).trim(), getUserJwtSecret());
+    const userId = payload.userId as string | undefined;
+    if (!userId || payload.type !== "user") return { ok: false, error: "Unauthorized" };
+    const hinted = req.headers.get("x-user-id")?.trim();
+    if (hinted && hinted !== userId) return { ok: false, error: "Unauthorized" };
+    return { ok: true, userId };
+  } catch {
+    return { ok: false, error: "Unauthorized" };
+  }
 }
 
 // ─── Admin Auth ───────────────────────────────────────────────────────────────
