@@ -1,4 +1,5 @@
 "use client";
+import { authHeaders } from "@/lib/client-auth";
 
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -45,7 +46,7 @@ export default function AdSection({ adsWatchedToday, dailyLimit, adReward, onAdW
       await window.show_11113056();
       const res = await fetch("/api/ads/reward", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-user-id": userId },
+        headers: { "Content-Type": "application/json", ...authHeaders(userId) },
         body: JSON.stringify({ ad_type: "normal", started_at: startedAt }),
       });
       const data = await res.json();
