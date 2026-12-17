@@ -25,6 +25,8 @@ export const SETTING_DEFAULTS: AppSettings = {
   streak_day_7: 10,
   maintenance_mode: false,
   maintenance_message: "We are performing scheduled maintenance. Back soon!",
+  games_maintenance_mode: false,
+  games_maintenance_message: "Games are under maintenance. Back soon!",
   // Capacity controls — sql/11_system_health.sql seed values ke saath sync.
   // Default 'warn' = sirf admin panel me red alert, koi user block nahi hota.
   max_concurrent_users: 200,
