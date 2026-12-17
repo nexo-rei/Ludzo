@@ -24,7 +24,7 @@ export async function creditCoins(
   supabase: SupabaseClient,
   { userId, amount, reason }: CreditCoinsArgs
 ): Promise<CreditCoinsResult> {
-  if (!userId || !Number.isFinite(amount) || amount === 0) {
+  if (!userId || !Number.isFinite(amount) || amount <= 0) {
     return { ok: false, error: "Invalid credit request" };
   }
 
@@ -59,20 +59,16 @@ export async function creditCoins(
         if (insertErr) throw insertErr;
       } else {
         const current = Number(wallet.coin_balance ?? 0);
-        const { error: updateErr } = await supabase
+        const { data: updatedRows, error: updateErr } = await supabase
           .from("wallets")
           .update({ coin_balance: current + amount, updated_at: new Date().toISOString() })
           .eq("user_id", userId)
-          .eq("coin_balance", current); // optimistic lock
+          .eq("coin_balance", current) // optimistic lock
+          .select("user_id");
         if (updateErr) throw updateErr;
-
-        // Agar concurrent write ki wajah se 0 rows update hue, dobara try karo
-        const { data: check } = await supabase
-          .from("wallets")
-          .select("coin_balance")
-          .eq("user_id", userId)
-          .maybeSingle();
-        if (check && Number(check.coin_balance ?? 0) !== current + amount) continue;
+        // 0 rows = concurrent write won; retry with a fresh read. (Comparing
+        // the final balance could false-positive and silently lose a credit.)
+        if (!updatedRows || updatedRows.length === 0) continue;
       }
 
       // Best-effort ledger entry (schema alag ho to ignore)
@@ -80,8 +76,10 @@ export async function creditCoins(
         await supabase.from("transactions").insert({
           user_id: userId,
           type: reason,
+          currency: "coins",
           amount,
-          description: `+${amount} Coins — ${reason.replace(/_/g, " ")}`,
+          status: "completed",
+          description: `+${amount} playable Coins — ${reason.replace(/_/g, " ")}`,
         });
       } catch {
         /* ignore */
@@ -142,15 +140,17 @@ export async function creditWonCoins(
       if (!wallet) throw new Error("Wallet not found");
 
       const current = Number(wallet.won_coins_balance ?? 0);
-      const { error: updateErr } = await supabase
+      const { data: updatedRows, error: updateErr } = await supabase
         .from("wallets")
         .update({
           won_coins_balance: current + amount,
           updated_at: new Date().toISOString(),
         })
         .eq("user_id", userId)
-        .eq("won_coins_balance", current);
+        .eq("won_coins_balance", current)
+        .select("user_id");
       if (updateErr) throw updateErr;
+      if (!updatedRows || updatedRows.length === 0) continue;
 
       try {
         await supabase.from("transactions").insert({
@@ -190,7 +190,7 @@ export async function creditUsdt(
   supabase: SupabaseClient,
   { userId, amount, reason }: CreditUsdtArgs
 ): Promise<CreditCoinsResult> {
-  if (!userId || !Number.isFinite(amount) || amount === 0) {
+  if (!userId || !Number.isFinite(amount) || amount <= 0) {
     return { ok: false, error: "Invalid USDT credit request" };
   }
 
@@ -225,12 +225,14 @@ export async function creditUsdt(
         if (insertErr) throw insertErr;
       } else {
         const current = Number(wallet.usdt_balance ?? 0);
-        const { error: updateErr } = await supabase
+        const { data: updatedRows, error: updateErr } = await supabase
           .from("wallets")
           .update({ usdt_balance: current + amount, updated_at: new Date().toISOString() })
           .eq("user_id", userId)
-          .eq("usdt_balance", current);
+          .eq("usdt_balance", current)
+          .select("user_id");
         if (updateErr) throw updateErr;
+        if (!updatedRows || updatedRows.length === 0) continue;
       }
 
       try {
