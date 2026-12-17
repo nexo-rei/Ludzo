@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { validateTelegramInitData } from "@/lib/telegram";
+import { generateUserToken } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { isSupportedLanguage, normalizeLanguage } from "@/lib/i18n";
 import { trackApiRequest } from "@/lib/usage-tracker";
@@ -193,6 +194,7 @@ if (referralCode && referralCode !== telegramId) {
         wallet: freshWallet ?? { coin_balance: 0, usdt_balance: 0 },
         prefs,
         is_new_user: isNewUser,
+        token: await generateUserToken(user.id),
         welcome_bonus: isNewUser ? settings.welcome_bonus_coins : 0,
       },
     });
