@@ -3,7 +3,7 @@ import { requireAdminAuth } from "@/lib/auth";
 import { isModerator, isSuperAdmin, moderatorForbidden } from "@/lib/roles";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logAdminAction } from "@/lib/admin-log";
-import { updateById } from "@/lib/db-write";
+import { transitionStatus } from "@/lib/db-write";
 import { creditUsdt, creditWonCoins } from "@/lib/coins";
 
 /** Moderator ko pura wallet address nahi dikhate — sirf last 6 chars. */
@@ -88,7 +88,7 @@ export async function PATCH(req: NextRequest) {
       if (current !== "pending") {
         return NextResponse.json({ success: false, error: `Cannot approve withdrawal with status ${withdrawal.status}` }, { status: 400 });
       }
-      const updated = await updateById(supabase, "withdrawals", withdrawal_id, {
+      const updated = await transitionStatus(supabase, "withdrawals", withdrawal_id, ["pending"], {
         status: "approved",
         reviewed_at: now,
         reviewed_by: auth.adminId ?? null,
@@ -105,7 +105,7 @@ export async function PATCH(req: NextRequest) {
       if (!["pending", "approved"].includes(current)) {
         return NextResponse.json({ success: false, error: `Cannot reject withdrawal with status ${withdrawal.status}` }, { status: 400 });
       }
-      const updated = await updateById(supabase, "withdrawals", withdrawal_id, {
+      const updated = await transitionStatus(supabase, "withdrawals", withdrawal_id, ["pending", "approved"], {
         status: "rejected",
         reviewed_at: now,
         reviewed_by: auth.adminId ?? null,
@@ -144,7 +144,7 @@ export async function PATCH(req: NextRequest) {
       if (current !== "approved") {
         return NextResponse.json({ success: false, error: `Cannot mark paid with status ${withdrawal.status}` }, { status: 400 });
       }
-      const updated = await updateById(supabase, "withdrawals", withdrawal_id, {
+      const updated = await transitionStatus(supabase, "withdrawals", withdrawal_id, ["approved"], {
         status: "paid",
         paid_at: now,
         updated_at: now,
