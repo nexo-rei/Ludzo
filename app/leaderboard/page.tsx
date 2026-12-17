@@ -1,4 +1,5 @@
 "use client";
+import { authHeaders } from "@/lib/client-auth";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
@@ -290,7 +291,7 @@ export default function LeaderboardPage() {
       setLoading(true);
       setFailed(false);
       try {
-        const headers: HeadersInit = userId ? { "x-user-id": userId } : {};
+        const headers: HeadersInit = userId ? { ...authHeaders(userId) } : {};
         const res = await fetch(`/api/leaderboard?period=${p}&limit=50`, { headers, cache: "no-store" });
         const json = await res.json();
         if (!res.ok || !json.success) throw new Error("leaderboard");
