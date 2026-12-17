@@ -1,4 +1,5 @@
 "use client";
+import { authHeaders } from "@/lib/client-auth";
 
 import { useEffect, useState, useCallback, type ReactElement } from "react";
 import { motion } from "framer-motion";
@@ -79,7 +80,7 @@ export default function TasksPage() {
     if (!userId) return;
     setLoading(true);
     try {
-      const res = await fetch("/api/tasks", { headers: { "x-user-id": userId } });
+      const res = await fetch("/api/tasks", { headers: { ...authHeaders(userId) } });
       const data = await res.json();
       if (data.success) setTasks(Array.isArray(data.data) ? data.data : []);
     } catch { /* silent */ }
@@ -107,7 +108,7 @@ export default function TasksPage() {
     try {
       const res = await fetch("/api/tasks/claim", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-user-id": userId },
+        headers: { "Content-Type": "application/json", ...authHeaders(userId) },
         body: JSON.stringify({ task_id: task.id }),
       });
       const data = await res.json();
@@ -126,7 +127,7 @@ export default function TasksPage() {
     try {
       const res = await fetch("/api/tasks/verify", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-user-id": userId },
+        headers: { "Content-Type": "application/json", ...authHeaders(userId) },
         body: JSON.stringify({ task_id: task.id }),
       });
       const data = await res.json();
