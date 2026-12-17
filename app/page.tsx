@@ -16,7 +16,7 @@ export default function SplashPage() {
     if (!isReady) return;
     const timer = setTimeout(() => {
       const lang = localStorage.getItem("ludzo_lang");
-      const user = localStorage.getItem("ludzo_user");
+      const user = localStorage.getItem("ludzo_token") ? localStorage.getItem("ludzo_user") : null;
       if (!lang) router.replace("/language");
       else if (!user) router.replace("/auth");
       else router.replace("/home");
