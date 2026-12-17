@@ -11,6 +11,7 @@ import { useApp } from "@/hooks/useApp";
 import { SkeletonCard } from "@/components/ui/Skeleton";
 import { isSupportedLanguage, normalizeLanguage } from "@/lib/i18n";
 import { useI18n } from "@/hooks/useI18n";
+import { storeUserToken } from "@/lib/client-auth";
 
 function AuthContent() {
   const router = useRouter();
@@ -69,6 +70,7 @@ function AuthContent() {
         return;
       }
 
+      storeUserToken(data.data.token);
       setUser(data.data.user);
 
       const savedLanguage = normalizeLanguage(data.data.prefs?.language ?? chosenLanguage);
