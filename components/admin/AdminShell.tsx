@@ -22,6 +22,7 @@ import {
   SettingsNavIcon,
   ShieldIcon,
   UsersIcon,
+  GamesNavIcon,
 } from "@/components/ui/DuotoneIcons";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +35,7 @@ const NAV_ITEMS = [
   { label: "Dashboard", href: "/admin/dashboard", icon: OverviewIcon },
   { label: "Users", href: "/admin/users", icon: UsersIcon },
   { label: "Tasks", href: "/admin/tasks", icon: CheckSquareIcon },
+  { label: "Games", href: "/admin/games", icon: GamesNavIcon },
   { label: "Support", href: "/admin/support", icon: LifeBuoyIcon },
   { label: "Deposits", href: "/admin/deposits", icon: ArrowDownCircleIcon },
   { label: "Withdrawals", href: "/admin/withdrawals", icon: ArrowUpCircleIcon },
