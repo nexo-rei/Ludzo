@@ -1,4 +1,5 @@
 "use client";
+import { authHeaders } from "@/lib/client-auth";
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -25,7 +26,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
 
   const MENU_ITEMS = [
-    { label: t("menu_ludo"),           href: "/games/home",  color: "#63D9B4", bg: "rgba(99,217,180,0.12)", icon: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="8.6" cy="8.6" r="1.3" fill="currentColor" stroke="none" /><circle cx="15.4" cy="15.4" r="1.3" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" /></> },
+    { label: t("menu_ludo"),           href: "/games",  color: "#63D9B4", bg: "rgba(99,217,180,0.12)", icon: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="8.6" cy="8.6" r="1.3" fill="currentColor" stroke="none" /><circle cx="15.4" cy="15.4" r="1.3" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" /></> },
     { label: t("menu_history"), href: "/history",     color: "#23856C", bg: "rgba(35,133,108,0.12)", icon: <><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></> },
     { label: t("menu_leaderboard"),         href: "/leaderboard", color: "#F59E0B", bg: "rgba(245,158,11,0.12)",  icon: <><rect x="18" y="3" width="4" height="18" rx="1" /><rect x="10" y="8" width="4" height="13" rx="1" /><rect x="2" y="13" width="4" height="8" rx="1" /></> },
     { label: t("menu_refer"),        href: "/refer",       color: "#3B82F6", bg: "rgba(59,130,246,0.12)",  icon: <><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" /></> },
@@ -40,7 +41,7 @@ export default function ProfilePage() {
     if (!userId) return;
     setLoading(true);
     try {
-      const res = await fetch("/api/profile", { headers: { "x-user-id": userId } });
+      const res = await fetch("/api/profile", { headers: { ...authHeaders(userId) } });
       const data = await res.json();
       if (data.success) setProfile(data.data);
     } catch { /* silent */ }
@@ -169,7 +170,7 @@ export default function ProfilePage() {
           href="/withdraw"
           className="flex items-center justify-between rounded-2xl border border-[#63D9B4]/25 bg-[#63D9B4]/[0.06] px-4 py-3 text-xs font-bold text-[#63D9B4]"
         >
-          <span>Convert Ludo Won Coins</span>
+          <span>Convert Won Coins</span>
           <span>Open converter →</span>
         </Link>
 
