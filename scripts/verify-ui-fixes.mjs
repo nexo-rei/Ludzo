@@ -46,7 +46,7 @@ const preview = read("components/cards/LeaderboardPreview.tsx");
 const boardApi = read("app/api/leaderboard/route.ts");
 const homeApi = read("app/api/home/route.ts");
 const sheet = read("components/ui/Sheet.tsx");
-const lobby = read("components/gaming/LudoLobby.tsx");
+const lobby = read("components/games/GameHub.tsx");
 const hubProfile = read("app/games/profile/page.tsx");
 const hardening = read("components/layout/TelegramHardening.tsx");
 const layout = read("app/layout.tsx");
@@ -85,11 +85,11 @@ check("normaliser lives in lib/leaderboard.ts", /export function normalizeLeader
 
 // ── 2. Sheets: no dialog can fall off-screen ────────────────────────────────
 console.log("stake dialog: viewport-safe sheet");
-check("lobby uses the shared Sheet", /import Sheet from "@\/components\/ui\/Sheet"/.test(lobby));
-check("lobby drops the old hand-rolled bottom sheet", !/fixed inset-0 z-\[100\] flex items-end/.test(lobby));
-check("lobby confirm is a Sheet", /<Sheet[\s\S]*open=\{showConfirm/.test(lobby));
-check("matchmaking radar is a Sheet too", /<Sheet[\s\S]*open=\{isQueueing/.test(lobby));
-check("hub profile rules sheet uses Sheet", /<Sheet[\s\S]*open=\{rulesOpen\}/.test(hubProfile));
+check("games hub uses custom SVG art", /GameArt/.test(lobby));
+check("games hub has a big back button", /Wapas Home/.test(lobby));
+check("games hub shows playable balance", /coin_balance/.test(lobby));
+check("ludo lobby file is gone from hub", !/LudoLobby/.test(lobby));
+check("legacy hub profile redirects to games (Ludo removed)", /redirect\("\/games"\)/.test(hubProfile));
 check("sheet body scrolls", /overflow-y-auto/.test(sheet) && /overscroll-contain/.test(sheet));
 check("sheet body can shrink below its content", /min-h-0 flex-1/.test(sheet));
 check("sheet footer is pinned outside the scroll area", /flex-none border-t/.test(sheet));
