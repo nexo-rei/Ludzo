@@ -21,12 +21,12 @@ export default function BottomNav() {
   if (pathname.startsWith("/games")) return null;
 
   const isActive = (href: string) =>
-    pathname === href || (href !== "/home" && href !== "/games/home" && pathname.startsWith(href + "/"));
+    pathname === href || (href !== "/home" && href !== "/games" && pathname.startsWith(href + "/"));
 
   const NAV_ITEMS = [
     { href: "/home",       labelKey: "nav_home",    Icon: HomeNavIcon },
     { href: "/tasks",      labelKey: "nav_tasks",   Icon: TasksNavIcon },
-    { href: "/games/home", labelKey: "nav_games",   Icon: GamesNavIcon },
+    { href: "/games", labelKey: "nav_games",   Icon: GamesNavIcon },
     { href: "/refer",      labelKey: "nav_refer",   Icon: UsersIcon },
     { href: "/profile",    labelKey: "nav_profile", Icon: ProfileNavIcon },
   ];
@@ -39,7 +39,7 @@ export default function BottomNav() {
         return (
           <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={cn("mobile-nav-link", active && "is-active")}>
             {active && <motion.span layoutId="nav-active-pill" className="mobile-nav-indicator" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
-            <item.Icon size={21} />
+            <item.Icon size={25} />
             <span>{label}</span>
           </Link>
         );
