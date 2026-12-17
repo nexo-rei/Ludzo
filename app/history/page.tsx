@@ -1,4 +1,5 @@
 "use client";
+import { authHeaders } from "@/lib/client-auth";
 
 import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
@@ -46,7 +47,7 @@ export default function HistoryPage() {
     try {
       const params = new URLSearchParams({ page: String(p), limit: "20" });
       if (f !== "all") params.set("filter", f);
-      const res = await fetch(`/api/wallet/history?${params}`, { headers: { "x-user-id": userId } });
+      const res = await fetch(`/api/wallet/history?${params}`, { headers: { ...authHeaders(userId) } });
       const data = await res.json();
       if (data.success) {
         setItems((prev) => append ? [...prev, ...data.data.items] : data.data.items);
