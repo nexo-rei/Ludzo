@@ -1,4 +1,5 @@
 "use client";
+import { authHeaders } from "@/lib/client-auth";
 
 import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
@@ -50,8 +51,8 @@ export default function ReferPage() {
     setLoading(true);
     try {
       const [statsRes, histRes] = await Promise.all([
-        fetch("/api/referrals", { headers: { "x-user-id": userId } }),
-        fetch("/api/referrals/history", { headers: { "x-user-id": userId } }),
+        fetch("/api/referrals", { headers: { ...authHeaders(userId) } }),
+        fetch("/api/referrals/history", { headers: { ...authHeaders(userId) } }),
       ]);
       const [statsData, histData] = await Promise.all([statsRes.json(), histRes.json()]);
       if (statsData.success) setStats(statsData.data);
