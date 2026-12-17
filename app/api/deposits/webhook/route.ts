@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createHmac } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 import { COINS_PER_USDT } from "@/lib/economy";
 import { getSettings } from "@/lib/settings";
 
@@ -26,7 +26,9 @@ function verifyNowPaymentsSignature(
       .update(JSON.stringify(sorted))
       .digest("hex");
 
-    return hmac === signature;
+    const a = Buffer.from(hmac);
+    const b = Buffer.from(signature);
+    return a.length === b.length && timingSafeEqual(a, b);
   } catch {
     return false;
   }
@@ -39,8 +41,13 @@ export async function POST(req: NextRequest) {
   const signature = req.headers.get("x-nowpayments-sig") ?? "";
   const ipnSecret = process.env.NOWPAYMENTS_IPN_SECRET ?? "";
 
-  // Verify signature when secret is configured
-  if (ipnSecret && !verifyNowPaymentsSignature(rawBody, signature, ipnSecret)) {
+  // SECURITY: fail closed. Without the IPN secret anyone could forge a
+  // "finished" webhook for their own deposit and mint playable Coins.
+  if (!ipnSecret) {
+    console.error("[deposits/webhook] NOWPAYMENTS_IPN_SECRET not configured — rejecting");
+    return NextResponse.json({ error: "Webhook not configured" }, { status: 500 });
+  }
+  if (!verifyNowPaymentsSignature(rawBody, signature, ipnSecret)) {
     console.warn("[deposits/webhook] Invalid IPN signature — rejecting request");
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
@@ -115,11 +122,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, message: "Status updated" });
   }
 
-  // Idempotency guard — if already credited, skip
-  if (deposit.credited_at) {
-    console.log("[deposits/webhook] Already credited, skipping:", deposit.id);
-    return NextResponse.json({ success: true, message: "Already processed" });
-  }
+  // Already credited: still fall through so the idempotent referral
+  // settlement gets its retry (previously it was permanently lost if the
+  // first attempt failed after the deposit credit succeeded).
+  const alreadyCredited = Boolean(deposit.credited_at);
 
   const userId     = deposit.user_id as string;
   // `coin_amount` is stored on each payment so old orders remain stable. The
@@ -128,7 +134,16 @@ export async function POST(req: NextRequest) {
   const depositId  = deposit.id as string;
 
   // Credit coins atomically via DB function
-  const { data: credited, error: creditErr } = await supabase.rpc(
+  // Paid amount must cover the order price (small tolerance for provider fees/rounding).
+  const expectedUsdt = Number(deposit.usdt_amount ?? 0);
+  if (!alreadyCredited && expectedUsdt > 0 && payAmount > 0 && payAmount < expectedUsdt * 0.98) {
+    console.warn("[deposits/webhook] Underpaid deposit", deposit.id, payAmount, expectedUsdt);
+    return NextResponse.json({ error: "Underpaid" }, { status: 400 });
+  }
+
+  const { data: credited, error: creditErr } = alreadyCredited
+    ? { data: false, error: null }
+    : await supabase.rpc(
     "credit_playable_coins_for_deposit",
     {
       p_deposit_id:  depositId,
