@@ -61,3 +61,40 @@ export async function rpcOrError(
   if (error) return { ok: false, error: error.message };
   return { ok: true };
 }
+
+/**
+ * Compare-and-swap status transition: the update only lands if the row is
+ * still in one of `fromStatuses`. Prevents double refunds/credits when two
+ * admin requests race (both previously read "pending" and both acted).
+ */
+export async function transitionStatus(
+  supabase: SupabaseClient,
+  table: string,
+  id: string,
+  fromStatuses: string[],
+  payload: Record<string, unknown>
+): Promise<{ ok: true } | { ok: false; error: string; conflict?: boolean }> {
+  let fields: Record<string, unknown> = { ...payload };
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const { error, data } = await supabase
+      .from(table)
+      .update(fields)
+      .eq("id", id)
+      .in("status", fromStatuses)
+      .select("id")
+      .maybeSingle();
+    if (!error) {
+      if (!data) return { ok: false, error: "Status already changed by another request", conflict: true };
+      return { ok: true };
+    }
+    const col = missingColumn(error.message ?? "");
+    if (col && Object.prototype.hasOwnProperty.call(fields, col)) {
+      const next = { ...fields };
+      delete next[col];
+      fields = next;
+      continue;
+    }
+    return { ok: false, error: error.message ?? "Update failed" };
+  }
+  return { ok: false, error: "Update failed after retries" };
+}
