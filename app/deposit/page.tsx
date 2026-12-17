@@ -1,4 +1,5 @@
 "use client";
+import { authHeaders } from "@/lib/client-auth";
 
 import SymbolIcon from "@/components/ui/SymbolIcon";
 
@@ -545,10 +546,10 @@ export default function DepositPage() {
     try {
       const [wRes, hRes] = await Promise.all([
         fetch("/api/wallet", {
-          headers: { "x-user-id": userId },
+          headers: { ...authHeaders(userId) },
         }),
         fetch("/api/deposits/history", {
-          headers: { "x-user-id": userId },
+          headers: { ...authHeaders(userId) },
         }),
       ]);
 
@@ -583,7 +584,7 @@ export default function DepositPage() {
         const res = await fetch(
           `/api/deposits/status/${pid}`,
           {
-            headers: { "x-user-id": userId },
+            headers: { ...authHeaders(userId) },
           },
         );
 
@@ -687,7 +688,7 @@ export default function DepositPage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-user-id": userId,
+          ...authHeaders(userId),
         },
         body: JSON.stringify({
           coin_amount: effectiveCoinAmount,
