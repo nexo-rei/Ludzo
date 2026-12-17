@@ -1,4 +1,5 @@
 "use client";
+import { authHeaders } from "@/lib/client-auth";
 
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -185,8 +186,8 @@ export default function WithdrawPage() {
     setHistLoading(true);
     try {
       const [wRes, hRes] = await Promise.all([
-        fetch("/api/wallet", { headers: { "x-user-id": userId }, cache: "no-store" }),
-        fetch("/api/withdrawals/history", { headers: { "x-user-id": userId }, cache: "no-store" }),
+        fetch("/api/wallet", { headers: { ...authHeaders(userId) }, cache: "no-store" }),
+        fetch("/api/withdrawals/history", { headers: { ...authHeaders(userId) }, cache: "no-store" }),
       ]);
       const [w, h] = await Promise.all([wRes.json(), hRes.json()]);
       if (w.success) {
@@ -216,7 +217,7 @@ export default function WithdrawPage() {
     try {
       const res = await fetch("/api/withdrawals/create", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-user-id": userId },
+        headers: { "Content-Type": "application/json", ...authHeaders(userId) },
         body: JSON.stringify({ coin_amount: effectiveCoins, wallet_address: address.trim(), network }),
       });
       const data = await res.json();
