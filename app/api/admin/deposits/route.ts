@@ -3,8 +3,9 @@ import { requireAdminAuth } from "@/lib/auth";
 import { isSuperAdmin, moderatorForbidden } from "@/lib/roles";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logAdminAction } from "@/lib/admin-log";
-import { updateById } from "@/lib/db-write";
-import { creditUsdt } from "@/lib/coins";
+import { transitionStatus } from "@/lib/db-write";
+import { COINS_PER_USDT } from "@/lib/economy";
+import { getSettings } from "@/lib/settings";
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdminAuth(req);
@@ -71,7 +72,7 @@ export async function PATCH(req: NextRequest) {
       if (deposit.status !== "pending") {
         return NextResponse.json({ success: false, error: `Cannot approve deposit with status ${deposit.status}` }, { status: 400 });
       }
-      const updated = await updateById(supabase, "deposits", deposit_id, {
+      const updated = await transitionStatus(supabase, "deposits", deposit_id, ["pending"], {
         status: "completed",
         completed_at: now,
         reviewed_by: auth.adminId ?? null,
@@ -80,19 +81,32 @@ export async function PATCH(req: NextRequest) {
       if (!updated.ok) {
         return NextResponse.json({ success: false, error: `Approve failed: ${updated.error}` }, { status: 500 });
       }
-      const credited = await creditUsdt(supabase, {
-        userId: deposit.user_id,
-        amount: Number(deposit.amount),
-        reason: "deposit",
+      // Deposits buy PLAYABLE Coins (never USDT/Won Coins). Use the same
+      // idempotent RPC as the payment webhook so admin approval + a later
+      // webhook cannot double-credit.
+      const coinAmount = Number(deposit.coin_amount) > 0
+        ? Number(deposit.coin_amount)
+        : Math.round(Number(deposit.usdt_amount ?? deposit.amount ?? 0) * COINS_PER_USDT);
+      const { error: creditErr } = await supabase.rpc("credit_playable_coins_for_deposit", {
+        p_deposit_id: deposit_id,
+        p_user_id: deposit.user_id,
+        p_coin_amount: coinAmount,
+        p_payment_id: deposit.payment_id ?? null,
       });
-      if (!credited.ok) {
+      if (creditErr) {
         return NextResponse.json({
           success: true,
-          warning: `Marked completed, but USDT credit failed: ${credited.error}`,
+          warning: `Marked completed, but playable Coin credit failed: ${creditErr.message}`,
         });
       }
+      const settings = await getSettings(supabase);
+      await supabase.rpc("settle_referral_playable_coins", {
+        p_referee_id: deposit.user_id,
+        p_deposit_coin_amount: coinAmount,
+        p_commission_pct: settings.referral_commission_pct,
+      });
     } else if (action === "reject") {
-      const updated = await updateById(supabase, "deposits", deposit_id, {
+      const updated = await transitionStatus(supabase, "deposits", deposit_id, ["pending"], {
         status: "failed",
         reviewed_by: auth.adminId ?? null,
         updated_at: now,
