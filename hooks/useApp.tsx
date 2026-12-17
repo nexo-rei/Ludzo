@@ -1,4 +1,5 @@
 "use client";
+import { authHeaders } from "@/lib/client-auth";
 
 import {
   createContext,
@@ -100,7 +101,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const fetchWallet = useCallback(async (id: string) => {
     try {
-      const res = await fetch("/api/wallet", { headers: { "x-user-id": id }, cache: "no-store" });
+      const res = await fetch("/api/wallet", { headers: { ...authHeaders(id) }, cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         if (data.success) {
@@ -118,7 +119,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Load user and prefs from localStorage on mount
   useEffect(() => {
-    const stored = localStorage.getItem("ludzo_user");
+    const stored = localStorage.getItem("ludzo_token") ? localStorage.getItem("ludzo_user") : null;
+    if (!stored) localStorage.removeItem("ludzo_user");
     const storedPrefs = localStorage.getItem("ludzo_prefs");
     if (stored) {
       try {
@@ -160,6 +162,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       fetchWallet(u.id);
     } else {
       localStorage.removeItem("ludzo_user");
+      localStorage.removeItem("ludzo_token");
       localStorage.removeItem("ludzo_wallet_coins_override");
       localStorage.removeItem("ludzo_wallet_usdt_override");
     }
