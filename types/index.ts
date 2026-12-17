@@ -19,6 +19,8 @@ export interface AppSettings {
   streak_day_6: number;
   streak_day_7: number;
   maintenance_mode: boolean;
+  games_maintenance_mode: boolean;
+  games_maintenance_message: string;
   maintenance_message: string;
   // ─── Capacity controls (/admin/system → System / Bot Health) ───────────────
   /** 0 = unlimited. block mode me itne active users ke baad naye users ko
@@ -65,6 +67,7 @@ export interface Wallet {
 export interface UserWithWallet extends User {
   coin_balance: number;
   usdt_balance: number;
+  won_coins_balance: number;
 }
 
 // ─── Transactions ─────────────────────────────────────────────────────────────
