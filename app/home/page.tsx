@@ -1,4 +1,5 @@
 "use client";
+import { authHeaders } from "@/lib/client-auth";
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -22,6 +23,7 @@ import type { HomePageData } from "@/types";
 import LudzoLogo from "@/components/layout/LudzoLogo";
 import LudzoCoin from "@/components/ui/LudzoCoin";
 import TxTypeIcon from "@/components/ui/TxTypeIcon";
+import { GameArt } from "@/components/games/GameArt";
 
 export default function HomePage() {
   const router = useRouter();
@@ -33,7 +35,7 @@ export default function HomePage() {
   const loadData = useCallback(async () => {
     if (!userId) return;
     try {
-      const res = await fetch("/api/home", { headers: { "x-user-id": userId } });
+      const res = await fetch("/api/home", { headers: { ...authHeaders(userId) } });
       const json = await res.json();
       if (json.success) setData(json.data);
       else if (json.error === "maintenance") router.replace("/maintenance");
@@ -110,10 +112,26 @@ export default function HomePage() {
             <span className="eyebrow"><span /> {t("eyebrow")}</span>
             <h2>{t("hero_heading")}</h2>
             <p>{t("hero_desc")}</p>
-            <Link href="/games/home" className="hero-link">{t("enter_arena")} <ArrowUpRightIcon size={17} /></Link>
+            <Link href="/games" className="hero-link">{t("enter_arena")} <ArrowUpRightIcon size={17} /></Link>
           </div>
           <ArenaArtwork />
         </section>
+
+        <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
+          className="overflow-hidden rounded-3xl border border-purple-400/25 bg-gradient-to-br from-purple-600/25 via-fuchsia-600/15 to-amber-500/15 p-4">
+          <div className="flex items-end justify-between">
+            {(["loot_mines","crash_rocket","balloon","anda_phodo","tower_climb"] as const).map((g, i) => (
+              <motion.span key={g} animate={{ y: [0, -6, 0] }} transition={{ duration: 2.6, repeat: Infinity, delay: i * 0.25 }}>
+                <GameArt game={g} size={52} />
+              </motion.span>
+            ))}
+          </div>
+          <h2 className="mt-2 text-xl font-black text-[var(--text-primary)]">🎮 5 Naye Games Aa Gaye!</h2>
+          <p className="mt-0.5 text-sm text-[var(--text-muted)]">Loot Mines · Crash Rocket · Balloon · Anda Phodo · Tower — sahi time par Cash Out karo, Coins jeeto.</p>
+          <Link href="/games" className="mt-3 flex min-h-14 items-center justify-center rounded-2xl bg-gradient-to-r from-purple-500 to-fuchsia-600 text-base font-black text-white shadow-lg active:scale-[0.98]">
+            ▶️ Abhi Khelo
+          </Link>
+        </motion.section>
 
         <div className="section-heading">
           <h2>{t("your_wallet")}</h2>
