@@ -54,7 +54,8 @@ export async function GET(req: NextRequest) {
     if (filter === "coins") query = query.eq("currency", "coins");
     else if (filter === "usdt") query = query.eq("currency", "usdt");
     else if (filter === "deposit") query = query.eq("type", "deposit");
-    else if (filter === "withdrawal") query = query.eq("type", "withdrawal");
+    else if (filter === "withdrawal") query = query.in("type", ["withdrawal", "ludo_won_withdrawal"]);
+    else if (filter === "games") query = query.in("type", ["game_stake", "game_payout"]);
     else if (filter === "ad_reward") query = query.eq("type", "ad_reward");
     else if (filter === "task_reward") query = query.eq("type", "task_reward");
     else if (filter === "referral_commission")
