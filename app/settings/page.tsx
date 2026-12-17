@@ -1,4 +1,5 @@
 "use client";
+import { authHeaders } from "@/lib/client-auth";
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -35,7 +36,7 @@ export default function SettingsPage() {
     try {
       const res = await fetch("/api/profile/preferences", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", "x-user-id": userId },
+        headers: { "Content-Type": "application/json", ...authHeaders(userId) },
         body: JSON.stringify({ theme, language }),
       });
       const data = await res.json();
